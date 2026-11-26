@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'screens/budget_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'screens/optimization_result_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/splash_screen.dart';
@@ -103,6 +104,10 @@ class AlokaMainShell extends StatelessWidget {
               ),
             ),
           );
+        }
+
+        if (!controller.hasCompletedOnboarding) {
+          return AlokaOnboardingScreen(controller: controller);
         }
 
         final pages = <Widget>[

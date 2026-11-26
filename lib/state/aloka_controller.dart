@@ -15,6 +15,7 @@ class AlokaController extends ChangeNotifier {
 
   bool _isLoading = true;
   bool _isOptimizing = false;
+  bool _hasCompletedOnboarding = false;
   int _selectedNavIndex = 0;
 
   UserProfile _userProfile = const UserProfile();
@@ -27,6 +28,7 @@ class AlokaController extends ChangeNotifier {
 
   bool get isLoading => _isLoading;
   bool get isOptimizing => _isOptimizing;
+  bool get hasCompletedOnboarding => _hasCompletedOnboarding;
   int get selectedNavIndex => _selectedNavIndex;
 
   UserProfile get userProfile => _userProfile;
@@ -74,6 +76,7 @@ class AlokaController extends ChangeNotifier {
     notifyListeners();
 
     try {
+      _hasCompletedOnboarding = await _prefs.hasCompletedOnboarding();
       _userProfile = await _prefs.getUserProfile();
       final preferredPlanId = await _prefs.getActivePlanId();
       _activePlan = await _db.getActivePlan(preferredPlanId: preferredPlanId);
@@ -104,6 +107,51 @@ class AlokaController extends ChangeNotifier {
       fullname: fullname,
       username: username,
     );
+    notifyListeners();
+  }
+
+  /// Menyelesaikan halaman registrasi awal (onboarding) dengan data diri & uang saku
+  Future<void> completeOnboarding({
+    required String fullname,
+    required String username,
+    required int monthlyBudget,
+    String? planName,
+  }) async {
+    _userProfile = await _prefs.saveUserProfile(
+      fullname: fullname,
+      username: username,
+    );
+    if (_activePlan != null) {
+      final trimmedName = planName?.trim() ?? '';
+      final updated = _activePlan!.copyWith(
+        name: trimmedName.isNotEmpty ? trimmedName : _activePlan!.name,
+        monthlyBudget: monthlyBudget < 0 ? 0 : monthlyBudget,
+        updatedAt: DateTime.now(),
+      );
+      _activePlan = updated;
+      await _db.updatePlan(updated);
+    }
+    await _prefs.setHasCompletedOnboarding(true);
+    _hasCompletedOnboarding = true;
+    notifyListeners();
+  }
+
+  /// Melewati halaman registrasi awal (tetap menggunakan profil default & uang saku Rp0)
+  Future<void> skipOnboarding() async {
+    _userProfile = await _prefs.saveUserProfile(
+      fullname: 'Pengguna',
+      username: 'user',
+    );
+    if (_activePlan != null && _activePlan!.monthlyBudget != 0) {
+      final updated = _activePlan!.copyWith(
+        monthlyBudget: 0,
+        updatedAt: DateTime.now(),
+      );
+      _activePlan = updated;
+      await _db.updatePlan(updated);
+    }
+    await _prefs.setHasCompletedOnboarding(true);
+    _hasCompletedOnboarding = true;
     notifyListeners();
   }
 

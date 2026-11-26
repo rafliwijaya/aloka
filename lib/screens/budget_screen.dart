@@ -30,7 +30,11 @@ class _BudgetScreenState extends State<BudgetScreen> {
     if (plan == null) return;
 
     final nameCtrl = TextEditingController(text: plan.name);
-    final budgetCtrl = TextEditingController(text: plan.monthlyBudget.toString());
+    final budgetCtrl = TextEditingController(
+      text: plan.monthlyBudget > 0
+          ? FormatService.formatPlainNumber(plan.monthlyBudget)
+          : '',
+    );
     final noteCtrl = TextEditingController(text: plan.note);
     String? errorText;
 
@@ -73,9 +77,10 @@ class _BudgetScreenState extends State<BudgetScreen> {
                   TextField(
                     controller: budgetCtrl,
                     keyboardType: TextInputType.number,
+                    inputFormatters: const [RupiahInputFormatter()],
                     decoration: InputDecoration(
                       labelText: 'Total Uang Saku Bulanan (Rp)',
-                      hintText: 'Contoh: 1200000',
+                      hintText: 'Contoh: 1.200.000',
                       errorText: errorText,
                     ),
                   ),
@@ -122,8 +127,12 @@ class _BudgetScreenState extends State<BudgetScreen> {
     BuildContext context,
     PlanCategoryInput input,
   ) async {
-    final minCtrl = TextEditingController(text: input.minimumAmount.toString());
-    final targetCtrl = TextEditingController(text: input.targetAmount.toString());
+    final minCtrl = TextEditingController(
+      text: FormatService.formatPlainNumber(input.minimumAmount),
+    );
+    final targetCtrl = TextEditingController(
+      text: FormatService.formatPlainNumber(input.targetAmount),
+    );
     PriorityLevel selectedPriority = input.priority;
     bool isFixedCost = input.isFixedCost;
     String? errorMsg;
@@ -199,6 +208,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                       TextField(
                         controller: minCtrl,
                         keyboardType: TextInputType.number,
+                        inputFormatters: const [RupiahInputFormatter()],
                         decoration: InputDecoration(
                           labelText: input.categoryType == CategoryType.mandatory
                               ? 'Minimum Alokasi Wajib (Rp)'
@@ -210,6 +220,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     TextField(
                       controller: targetCtrl,
                       keyboardType: TextInputType.number,
+                      inputFormatters: const [RupiahInputFormatter()],
                       onChanged: (val) {
                         if (isFixedCost) {
                           minCtrl.text = val;
@@ -305,7 +316,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
   Future<void> _showAddCustomCategorySheet(BuildContext context) async {
     final nameCtrl = TextEditingController();
     final minCtrl = TextEditingController(text: '0');
-    final targetCtrl = TextEditingController(text: '150000');
+    final targetCtrl = TextEditingController(text: '150.000');
     CategoryType selectedType = CategoryType.optional;
     PriorityLevel selectedPriority = PriorityLevel.medium;
     bool isFixedCost = false;
@@ -416,6 +427,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     TextField(
                       controller: minCtrl,
                       keyboardType: TextInputType.number,
+                      inputFormatters: const [RupiahInputFormatter()],
                       decoration: const InputDecoration(
                         labelText: 'Minimum Alokasi (Rp)',
                       ),
@@ -424,6 +436,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     TextField(
                       controller: targetCtrl,
                       keyboardType: TextInputType.number,
+                      inputFormatters: const [RupiahInputFormatter()],
                       decoration: const InputDecoration(
                         labelText: 'Target Alokasi (Rp)',
                       ),

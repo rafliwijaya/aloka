@@ -31,6 +31,8 @@ class PreferencesService {
   static const String _keyFullname = 'aloka_user_fullname';
   static const String _keyUsername = 'aloka_user_username';
   static const String _keyActivePlanId = 'aloka_active_plan_id';
+  static const String _keyHasCompletedOnboarding =
+      'aloka_has_completed_onboarding';
 
   Future<UserProfile> getUserProfile() async {
     final prefs = await SharedPreferences.getInstance();
@@ -74,5 +76,15 @@ class PreferencesService {
   Future<void> setActivePlanId(String planId) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyActivePlanId, planId);
+  }
+
+  Future<bool> hasCompletedOnboarding() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_keyHasCompletedOnboarding) ?? false;
+  }
+
+  Future<void> setHasCompletedOnboarding(bool completed) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_keyHasCompletedOnboarding, completed);
   }
 }

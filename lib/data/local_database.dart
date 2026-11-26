@@ -179,7 +179,7 @@ class LocalDatabase {
     final defaultPlan = BudgetPlan(
       id: defaultPlanId,
       name: 'Anggaran ${FormatService.formatMonthYear(now)}',
-      monthlyBudget: 1200000,
+      monthlyBudget: 0,
       createdAt: now,
       updatedAt: now,
       note: 'Rencana anggaran bulanan mahasiswa',

@@ -1,4 +1,64 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+
+/// TextInputFormatter untuk memformat input angka nominal secara otomatis
+/// dengan pemisah titik ribuan (contoh: mengetik 1200000 -> "1.200.000").
+class RupiahInputFormatter extends TextInputFormatter {
+  const RupiahInputFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digitsOnly = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digitsOnly.isEmpty) {
+      return const TextEditingValue(
+        text: '',
+        selection: TextSelection.collapsed(offset: 0),
+      );
+    }
+
+    final parsed = int.tryParse(digitsOnly);
+    if (parsed == null) {
+      return oldValue;
+    }
+
+    final formatted = FormatService.formatPlainNumber(parsed);
+
+    // Hitung jumlah digit di sebelah kiri kursor pada newValue agar posisi kursor natural
+    final selectionEnd = newValue.selection.end.clamp(0, newValue.text.length);
+    int digitsBeforeCursor = 0;
+    for (int i = 0; i < selectionEnd; i++) {
+      final code = newValue.text.codeUnitAt(i);
+      if (code >= 48 && code <= 57) {
+        digitsBeforeCursor++;
+      }
+    }
+
+    int newCursorOffset = formatted.length;
+    if (digitsBeforeCursor == 0) {
+      newCursorOffset = 0;
+    } else {
+      int seenDigits = 0;
+      for (int i = 0; i < formatted.length; i++) {
+        final code = formatted.codeUnitAt(i);
+        if (code >= 48 && code <= 57) {
+          seenDigits++;
+          if (seenDigits == digitsBeforeCursor) {
+            newCursorOffset = i + 1;
+            break;
+          }
+        }
+      }
+    }
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: newCursorOffset),
+    );
+  }
+}
 
 /// Layanan utilitas untuk pemformatan mata uang Rupiah (IDR),
 /// pemformatan rasio pemenuhan target, dan tanggal Indonesia.

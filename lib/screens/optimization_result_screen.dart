@@ -77,8 +77,9 @@ class _OptimizationResultScreenState extends State<OptimizationResultScreen> {
   ) async {
     if (!item.isActive) return;
 
-    final amountCtrl =
-        TextEditingController(text: item.allocatedAmount.toString());
+    final amountCtrl = TextEditingController(
+      text: FormatService.formatPlainNumber(item.allocatedAmount),
+    );
     String? errorMsg;
 
     await showModalBottomSheet<void>(
@@ -122,6 +123,7 @@ class _OptimizationResultScreenState extends State<OptimizationResultScreen> {
                   TextField(
                     controller: amountCtrl,
                     keyboardType: TextInputType.number,
+                    inputFormatters: const [RupiahInputFormatter()],
                     decoration: InputDecoration(
                       labelText: 'Nominal Alokasi Baru (Rp)',
                       errorText: errorMsg,
